@@ -57,7 +57,7 @@ export function ComingSoonCard({ src, imageClass = "aspect-video" }: { src: stri
     <article className="flex flex-col gap-3 lg:gap-4">
       <div className={`relative flex items-center justify-center overflow-hidden ${imageClass}`}>
         <Parallax zoom className="absolute inset-0">
-          <Image src={src} alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="scale-[1.15] object-cover blur-[12px]" />
+          <Image src={src} alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover blur-[12px]" />
         </Parallax>
         <div className="absolute inset-0 bg-ink/30" />
         <div className="relative flex size-16 items-center justify-center bg-ink text-white">

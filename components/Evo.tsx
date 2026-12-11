@@ -17,7 +17,9 @@ const IDLE_MS = 2500; // mouse still this long: look back to centre and resume t
 
 export function Evo() {
   const ref = useRef<HTMLButtonElement>(null);
+  const clip = useRef<number | undefined>(undefined);
   const [hi, setHi] = useState(false);
+  useEffect(() => () => clearTimeout(clip.current), []);
 
   useEffect(() => {
     const el = ref.current;
@@ -68,7 +70,7 @@ export function Evo() {
   const sayHi = () => {
     if (hi) return;
     setHi(true);
-    window.setTimeout(() => setHi(false), CLIP_MS);
+    clip.current = window.setTimeout(() => setHi(false), CLIP_MS);
   };
 
   return (

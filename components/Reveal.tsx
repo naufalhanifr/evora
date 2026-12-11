@@ -25,7 +25,8 @@ export function RevealObserver() {
         if (!(el as HTMLElement).style.getPropertyValue("--i")) (el as HTMLElement).style.setProperty("--i", String(Math.min(i, 6)));
       });
 
-    // Section titles: wrap each word so it can rise on its own. Text-only headings only.
+    // Section titles: wrap each word so it can rise on its own. Only safe for text-only h2s:
+    // it rewrites textContent, so markup or React-managed children inside would be lost.
     document.querySelectorAll("main h2").forEach((h) => {
       if (!below(h) || h.hasAttribute("data-words") || h.children.length) return;
       const words = (h.textContent ?? "").split(" ");
@@ -48,6 +49,8 @@ export function RevealObserver() {
           if (!e.isIntersecting) return;
           e.target.setAttribute("data-in", "");
           io.unobserve(e.target);
+          // Longest reveal is 6 × 80 ms stagger + 400 ms; then hand transitions back to hover/press.
+          window.setTimeout(() => e.target.setAttribute("data-done", ""), 1000);
         }),
       { threshold: [0.3] },
     );
