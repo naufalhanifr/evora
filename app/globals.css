@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/* Tokens from the Figma Design System file (vault 05 §3). */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-paper: #f7f7f3;
+  --color-beige: #ebebe6;
+  --color-muted: #5e5e5a;
+  --color-line: #d6d6d0;
+  --color-medium: #7b7b77;
+  --color-inverse-muted: #9c9c96;
+  --color-inverse-line: #2c2c2a;
+  --color-accent: #ff4f00;
+  --color-accent-hover: #e64500;
+  --color-accent-text: #c23b00;
+
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --shadow-sm: 0 2px 8px 0 rgb(0 0 0 / 0.1);
+  --shadow-md: 0 8px 24px 0 rgb(0 0 0 / 0.12);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Text styles (Figma text styles, px values). */
+@utility t-display-xl {
+  font-size: 120px; line-height: 110px; letter-spacing: -4.8px; font-weight: 700;
+}
+@utility t-display {
+  font-size: 72px; line-height: 69px; letter-spacing: -2.16px; font-weight: 700;
+}
+@utility t-display-sm {
+  font-size: 56px; line-height: 54px; letter-spacing: -1.12px; font-weight: 700;
+}
+@utility t-title {
+  font-size: 45px; line-height: 47px; letter-spacing: -0.9px; font-weight: 700;
+}
+@utility t-statement {
+  font-size: 40px; line-height: 42px; letter-spacing: -0.8px; font-weight: 700; text-transform: uppercase;
+}
+@utility t-statement-sm {
+  font-size: 19px; line-height: 20px; letter-spacing: -0.38px; font-weight: 700; text-transform: uppercase;
+}
+@utility t-heading {
+  font-size: 29px; line-height: 34px; letter-spacing: -0.29px; font-weight: 600;
+}
+@utility t-body {
+  font-size: 18px; line-height: 27px; font-weight: 400;
+}
+@utility t-label {
+  font-size: 18px; line-height: 22px; font-weight: 600;
+}
+@utility t-label-sm {
+  font-size: 16px; line-height: 19px; font-weight: 600;
+}
+@utility t-meta {
+  font-family: var(--font-mono); font-size: 12px; line-height: 18px; letter-spacing: 0.24px; font-weight: 400; text-transform: uppercase;
+}
+
+/* Grid margins: mobile 16, tablet 32, desktop 64 (vault 05 §3). */
+@utility wrap {
+  margin-inline: auto; width: 100%; max-width: 1440px; padding-inline: 16px;
+  @media (width >= 48rem) { padding-inline: 32px; }
+  @media (width >= 64rem) { padding-inline: 64px; }
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--color-accent); color: var(--color-ink); }
+  /* Focus/ring: 2 px gap then orange ring. */
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  [id] { scroll-margin-top: 84px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Reveal: hidden only when JS runs, so text stays readable without it. */
+  .js [data-reveal] {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js [data-reveal][data-in] { opacity: 1; transform: none; }
+
+  /* Footer wordmark letters: rise 40 px, stagger 60 ms, 600 ms. */
+  .js [data-letters] span {
+    display: inline-block; opacity: 0; transform: translateY(40px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 60ms);
+  }
+  .js [data-letters][data-in] span { opacity: 1; transform: none; }
+
+  /* Hero load: CSS so it runs before hydration (NFR2). */
+  .hero-in { animation: rise 600ms var(--ease-out) both; --rise: 24px; }
+  .hero-in-word { animation: rise 700ms var(--ease-out) both; --rise: 48px; }
+  .hero-in-evo { animation: rise 600ms var(--ease-out) 200ms both; --rise: 24px; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--rise)); }
+  to { opacity: 1; transform: none; }
+}
