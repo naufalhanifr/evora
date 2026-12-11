@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { mailto, nav, site } from "@/content/site";
+import { Parallax } from "./Parallax";
 
-const linkCls = "t-label py-[11px] text-white hover:text-accent hover:underline lg:py-2.5";
+const linkCls = "press t-label py-[11px] text-white hover:text-accent hover:underline lg:py-2.5";
 const colHead = "t-meta text-inverse-muted";
 
 export function Footer() {
@@ -31,8 +32,8 @@ export function Footer() {
           </div>
         </div>
         {/* Wordmark sizes are fractions of the 1312 / 328 content width, so cqw keeps the Figma proportions. */}
-        <div className="@container" aria-hidden="true">
-          <div className="flex items-center gap-[8.23cqw]">
+        <Parallax enter from={80} to={0} className="@container">
+          <div aria-hidden="true" className="flex items-center gap-[8.23cqw]">
             <span className="size-[16.2cqw] shrink-0 bg-accent" />
             <span data-letters className="text-[29.5cqw] leading-[0.8] font-bold tracking-[-0.06em] whitespace-nowrap">
               {[..."Evora"].map((ch, i) => (
@@ -40,7 +41,7 @@ export function Footer() {
               ))}
             </span>
           </div>
-        </div>
+        </Parallax>
         <div className="t-meta mt-0 flex flex-col gap-1 border-t border-inverse-line pt-4 pb-6 text-inverse-muted lg:flex-row lg:justify-between lg:gap-8 lg:py-6">
           <p>© 2026 Evora Studio</p>
           <p>Designed and built by Naufal Hanif R</p>

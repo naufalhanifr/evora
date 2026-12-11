@@ -3,10 +3,45 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-// Marks [data-reveal] / [data-letters] elements once 30–40 % visible; CSS does the motion.
+const TRIGGERS = "[data-reveal],[data-letters],[data-words],[data-line],[data-cover]";
+// Generic scroll reveals, tagged here so every section animates without per-page markup.
+const REVEAL = "main li, main p, main figure, main article, main dl > div, main a.group, footer .wrap > div:first-child > div";
+const LINES = 'main [class~="border-t"], main [class~="border-t-2"], footer [class~="border-t"]';
+
+// Tags content below the fold, then marks it [data-in] once 30 % visible; CSS does the motion.
+// Content already on screen is left alone (no flash), and without JS nothing is tagged or hidden.
 export function RevealObserver() {
   const path = usePathname();
   useEffect(() => {
+    const fold = window.innerHeight;
+    const below = (el: Element) => el.getBoundingClientRect().top > fold && !el.closest("#top");
+    const tag = (sel: string, attr: string) =>
+      document.querySelectorAll(sel).forEach((el) => {
+        if (!below(el) || el.hasAttribute(attr)) return;
+        // Skip anything inside a block that already reveals as a whole.
+        if (attr === "data-reveal" && el.parentElement?.closest("[data-reveal]")) return;
+        el.setAttribute(attr, "");
+        const i = [...(el.parentElement?.children ?? [])].indexOf(el);
+        if (!(el as HTMLElement).style.getPropertyValue("--i")) (el as HTMLElement).style.setProperty("--i", String(Math.min(i, 6)));
+      });
+
+    // Section titles: wrap each word so it can rise on its own. Text-only headings only.
+    document.querySelectorAll("main h2").forEach((h) => {
+      if (!below(h) || h.hasAttribute("data-words") || h.children.length) return;
+      const words = (h.textContent ?? "").split(" ");
+      h.textContent = "";
+      words.forEach((w, i) => {
+        const s = document.createElement("span");
+        s.className = "w";
+        s.style.setProperty("--i", String(i));
+        s.textContent = w;
+        h.append(s, i < words.length - 1 ? " " : "");
+      });
+      h.setAttribute("data-words", "");
+    });
+    tag(LINES, "data-line");
+    tag(REVEAL, "data-reveal");
+
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -16,7 +51,7 @@ export function RevealObserver() {
         }),
       { threshold: [0.3] },
     );
-    document.querySelectorAll("[data-reveal]:not([data-in]), [data-letters]:not([data-in])").forEach((el) => io.observe(el));
+    document.querySelectorAll(TRIGGERS).forEach((el) => !el.hasAttribute("data-in") && io.observe(el));
     return () => io.disconnect();
   }, [path]);
   return null;

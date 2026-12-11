@@ -75,6 +75,11 @@
   [id] { scroll-margin-top: 84px; }
 }
 
+/* Motion writes inline transforms; this wins over them, so parallax is off with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-parallax] { transform: none !important; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
@@ -85,6 +90,38 @@
     transition-delay: calc(var(--i, 0) * 80ms);
   }
   .js [data-reveal][data-in] { opacity: 1; transform: none; }
+
+  /* Section titles: words rise 0.5 em, 50 ms stagger (spans added by RevealObserver). */
+  .js [data-words] .w {
+    display: inline-block; opacity: 0; transform: translateY(0.5em);
+    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 50ms);
+  }
+  .js [data-words][data-in] .w { opacity: 1; transform: none; }
+
+  /* Row top lines draw left to right, 300 ms. The real border is painted transparent
+     (border-image) so its width and colour stay; the pseudo-element copies it and scales. */
+  .js [data-line] { position: relative; border-image: linear-gradient(transparent, transparent) 1; }
+  .js [data-line]::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; translate: 0 -100%;
+    border-top: inherit; scale: 0 1; transform-origin: left;
+    transition: scale 300ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js [data-line][data-in]::before { scale: 1; }
+
+  /* Tile and step numbers rise after their block (no own observer). */
+  .js [data-num] {
+    display: inline-block; opacity: 0; translate: 0 0.4em;
+    transition: opacity 500ms var(--ease-out) 150ms, translate 500ms var(--ease-out) 150ms;
+  }
+  .js [data-in] [data-num], .js [data-num][data-in] { opacity: 1; translate: none; }
+
+  /* Detail cover opens from the bottom, 600 ms: a paper sheet scales up and away. */
+  .js [data-cover]::after {
+    content: ""; position: absolute; inset: 0; background: var(--color-paper);
+    transform-origin: top; transition: scale 600ms var(--ease-out);
+  }
+  .js [data-cover][data-in]::after { scale: 1 0; }
 
   /* Footer wordmark letters: rise 40 px, stagger 60 ms, 600 ms. */
   .js [data-letters] span {
@@ -98,6 +135,16 @@
   .hero-in { animation: rise 600ms var(--ease-out) both; --rise: 24px; }
   .hero-in-word { animation: rise 700ms var(--ease-out) both; --rise: 48px; }
   .hero-in-evo { animation: rise 600ms var(--ease-out) 200ms both; --rise: 24px; }
+}
+
+/* Press feedback for buttons, tiles, cards, links (hover itself is hover-capable devices only in Tailwind v4). */
+@utility press {
+  transition-property: color, background-color, border-color, scale, translate;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  @media (prefers-reduced-motion: no-preference) {
+    &:active { scale: 0.98; }
+  }
 }
 
 @keyframes rise {

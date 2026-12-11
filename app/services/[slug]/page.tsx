@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackLink, Block, Cta, DetailHead, SplitRows, Steps } from "@/components/blocks";
-import { ComingSoonCard, Placeholder, SectionHead, ServiceTile } from "@/components/ui";
+import { BackLink, Block, Cover, Cta, DetailHead, SplitRows, Steps } from "@/components/blocks";
+import { ComingSoonCard, SectionHead, ServiceTile } from "@/components/ui";
 import { mailto, serviceCopy, services, workImages } from "@/content/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -44,7 +44,7 @@ export default async function ServicePage({ params }: Props) {
         <div className="wrap pb-12 lg:pb-16">
           {head}
           <div className="pt-8 lg:pt-12">
-            <Placeholder label={s.cover} className="aspect-[328/200] lg:aspect-[1312/560]" />
+            <Cover label={s.cover} className="aspect-[328/200] lg:aspect-[1312/560]" />
           </div>
         </div>
       </section>
@@ -53,7 +53,7 @@ export default async function ServicePage({ params }: Props) {
         <ol>
           {s.deliverables.map((d, i) => (
             <li key={d.title} className="flex flex-col gap-2 border-t border-line py-6 lg:flex-row lg:gap-8">
-              <span className="t-meta text-muted lg:w-24 lg:shrink-0">0{i + 1}</span>
+              <span className="t-meta text-muted lg:w-24 lg:shrink-0"><span data-num>0{i + 1}</span></span>
               <h3 className="t-heading lg:w-[416px] lg:shrink-0">{d.title}</h3>
               <p className="t-body text-muted">{d.text}</p>
             </li>

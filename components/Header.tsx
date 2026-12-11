@@ -39,11 +39,11 @@ export function Header() {
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-2 lg:flex">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="t-meta px-3 py-3.5 hover:underline">
+            <Link key={n.href} href={n.href} className="press t-meta px-3 py-3.5 hover:underline">
               {n.label}
             </Link>
           ))}
-          <a href={mailto()} className="t-label inline-flex h-12 items-center rounded-[2px] bg-ink px-6 text-white transition-colors duration-200 hover:bg-[#2c2c2a]">
+          <a href={mailto()} className="press t-label inline-flex h-12 items-center rounded-[2px] bg-ink px-6 text-white hover:bg-accent hover:text-ink">
             Start a project
           </a>
         </nav>
@@ -52,7 +52,7 @@ export function Header() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen(!open)}
-          className="t-label-sm inline-flex h-10 items-center rounded-[2px] border border-ink px-4 lg:hidden"
+          className="press t-label-sm inline-flex h-10 items-center rounded-[2px] border border-ink px-4 hover:bg-beige lg:hidden"
         >
           {open ? "Close" : "Menu"}
         </button>
@@ -60,11 +60,11 @@ export function Header() {
       {open && (
         <div id="mobile-menu" ref={menuRef} className="wrap flex flex-col pb-6 lg:hidden">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="t-heading border-t border-line py-3">
+            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="press t-heading border-t border-line py-3">
               {n.label}
             </Link>
           ))}
-          <a href={mailto()} className="t-label mt-4 inline-flex h-12 items-center justify-center rounded-[2px] bg-ink px-6 text-white">
+          <a href={mailto()} className="press t-label mt-4 inline-flex h-12 items-center justify-center rounded-[2px] bg-ink px-6 text-white">
             Start a project
           </a>
         </div>

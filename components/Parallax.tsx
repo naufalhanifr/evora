@@ -1,0 +1,35 @@
+"use client";
+
+import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef, type ReactNode } from "react";
+
+// Scroll-linked drift (Motion's scroll hooks; the transform is written straight to the node,
+// which skips the ~40 kB motion component). The outer div is measured, the inner one moves,
+// so the measurement never includes its own transform. Transform only: no layout shift.
+// Reduced motion is handled in CSS ([data-parallax]), so server and client markup match.
+// `from`/`to` are px of travel while the block crosses the viewport; `zoom` overscales
+// an image inside an overflow-hidden frame so its edges never show.
+export function Parallax({ children, className = "", from = 40, to = -40, zoom, exit, enter }: {
+  children: ReactNode; className?: string; from?: number; to?: number; zoom?: boolean;
+  /** Hero: travel only while the block scrolls out of the top. */
+  exit?: boolean;
+  /** Page-end blocks (footer): travel finishes when the block's bottom reaches the viewport bottom. */
+  enter?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: exit ? ["start start", "end start"] : enter ? ["start end", "end end"] : ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [from, to]);
+  const apply = (v: number) => {
+    if (inner.current) inner.current.style.transform = `translate3d(0, ${v}px, 0)${zoom ? " scale(1.12)" : ""}`;
+  };
+  useMotionValueEvent(y, "change", apply);
+  useEffect(() => apply(y.get()));
+  return (
+    <div ref={ref} className={className}>
+      <div ref={inner} data-parallax className={zoom ? "absolute inset-0" : "h-full"}>
+        {children}
+      </div>
+    </div>
+  );
+}

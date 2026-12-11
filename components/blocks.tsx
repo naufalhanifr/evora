@@ -2,13 +2,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Step } from "@/content/site";
 import { ArrowLeft } from "./icons";
-import { Button, SectionHead } from "./ui";
+import { Parallax } from "./Parallax";
+import { Button, Placeholder, SectionHead } from "./ui";
 
 // Building blocks shared by the service and project detail templates.
 
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="t-label inline-flex items-center gap-2 py-1 hover:text-accent-text">
+    <Link href={href} className="press t-label inline-flex items-center gap-2 py-1 hover:text-accent-text">
       <ArrowLeft size={20} />
       {children}
     </Link>
@@ -84,7 +85,7 @@ export function Steps({ steps, withTime }: { steps: (Step & { time?: string })[]
     <ol className="grid gap-8 pt-4 md:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li key={i} data-reveal style={{ "--i": i } as React.CSSProperties} className="flex flex-col gap-3 border-t-2 border-medium pt-4">
-          <span className="t-title">0{i + 1}</span>
+          <span className="t-title"><span data-num>0{i + 1}</span></span>
           <h3 className="t-heading">{s.name}</h3>
           <p className="t-body text-muted">{s.text}</p>
           {withTime && s.time && <p className="t-meta">{s.time}</p>}
@@ -103,11 +104,22 @@ export function Cta({ head, title, text, href, note }: { head: ReactNode; title:
           <h2 className="t-display-sm lg:t-display lg:w-[864px] lg:max-w-[66%]">{title}</h2>
           <div className="flex flex-1 flex-col items-start justify-end gap-6">
             <p className="t-body">{text}</p>
-            <Button href={href}>Email</Button>
+            <Button href={href} onAccent>Email</Button>
             {note && <p className="t-meta">{note}</p>}
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+// Detail cover: opens from the bottom once (CSS, data-cover) and drifts with scroll (Motion).
+export function Cover({ label, className }: { label: string; className: string }) {
+  return (
+    <div data-cover className={`relative overflow-hidden ${className}`}>
+      <Parallax zoom className="absolute inset-0">
+        <Placeholder label={label} className="size-full" />
+      </Parallax>
+    </div>
   );
 }
