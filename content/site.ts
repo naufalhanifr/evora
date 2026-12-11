@@ -1,7 +1,7 @@
 // All site copy and links live here (PRD FR6). Copy is final, from vault 05 §6.1.
 
 export const site = {
-  url: "https://evora-studio.com",
+  url: "https://www.evora-studio.com",
   name: "Evora Studio",
   owner: "Naufal Hanif R",
   title: "Evora Studio — Naufal Hanif R., Product Designer",
