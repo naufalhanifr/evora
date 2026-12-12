@@ -47,3 +47,11 @@ test("icons, manifest icons, security.txt and OG fonts exist", () => {
   // A warning, not a failure: an expired date must never block a deploy (e.g. an urgent fix).
   if (new Date(expires) <= new Date()) console.warn("security.txt Expires is in the past: renew it");
 });
+
+test("Contact is §07 on every page (numbering follows Home, Website v1.26.2)", () => {
+  const pages = ["app/page.tsx", "app/services/[slug]/page.tsx", "app/work/[slug]/page.tsx"];
+  for (const p of pages) {
+    const heads = [...readFileSync(join(root, p), "utf8").matchAll(/n="(§\d+)" name="Contact"/g)].map((m) => m[1]);
+    assert.deepEqual(heads, ["§07"], p);
+  }
+});

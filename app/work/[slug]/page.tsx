@@ -120,7 +120,7 @@ export default async function ProjectPage({ params }: Props) {
       </Block>
 
       <Cta
-        head={<SectionHead n="§06" name="Contact" page="Project detail" tone="accent" />}
+        head={<SectionHead n="§07" name="Contact" page="Project detail" tone="accent" />}
         title={projectCopy.ctaTitle}
         text={projectCopy.ctaText}
         href={mailto(`About ${p.name}`)}

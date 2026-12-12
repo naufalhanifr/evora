@@ -97,7 +97,7 @@ export default async function ServicePage({ params }: Props) {
       </Block>
 
       <Cta
-        head={<SectionHead n="§06" name="Contact" page="Service detail" tone="accent" />}
+        head={<SectionHead n="§07" name="Contact" page="Service detail" tone="accent" />}
         title={serviceCopy.ctaTitle}
         text={serviceCopy.ctaText}
         href={mailto(subject)}
