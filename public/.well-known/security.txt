@@ -1,0 +1,4 @@
+Contact: mailto:naufalhanifr001@gmail.com
+Expires: 2027-12-12T00:00:00Z
+Preferred-Languages: en, id
+Canonical: https://www.evora-studio.com/.well-known/security.txt
