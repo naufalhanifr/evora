@@ -51,9 +51,10 @@ export default function Home() {
         <div className="flex flex-col gap-6 pb-8 lg:pb-12">
           <h2 className="t-meta text-inverse-muted">{home.howLabel}</h2>
           <p className="t-body text-inverse-muted">{home.howIntro}</p>
-          <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          <ol data-steps className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
             {steps.map((s, i) => (
-              <li key={s.name} data-reveal style={{ "--i": i } as React.CSSProperties} className="flex flex-col gap-2 border-t border-inverse-line pt-4 lg:gap-3 lg:pt-6">
+              <li key={s.name} data-reveal style={{ "--i": i } as React.CSSProperties} className="relative flex flex-col gap-2 border-t border-inverse-line pt-4 lg:gap-3 lg:pt-6">
+                <span data-fill aria-hidden="true" className="absolute inset-x-0 -top-px h-px origin-left bg-accent" />
                 <span className="t-meta text-accent">Step 0{i + 1}</span>
                 <h3 className="t-heading">{s.name}</h3>
                 <p className="t-body">{s.text}</p>

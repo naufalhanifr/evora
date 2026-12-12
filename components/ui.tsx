@@ -54,7 +54,7 @@ export function Badge({ meta }: { meta: string }) {
 
 export function ComingSoonCard({ src, imageClass = "aspect-video" }: { src: string; imageClass?: string }) {
   return (
-    <article className="flex flex-col gap-3 lg:gap-4">
+    <article data-card className="flex flex-col gap-3 lg:gap-4">
       <div className={`relative flex items-center justify-center overflow-hidden ${imageClass}`}>
         <Parallax zoom className="absolute inset-0">
           <Image src={src} alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover blur-[12px]" />
@@ -76,6 +76,8 @@ export function ServiceTile({ s, wide }: { s: Service; wide?: boolean }) {
   return (
     <Link
       href={`/services/${s.slug}`}
+      data-card
+      data-tilt
       className={`press group flex h-full flex-col gap-3 rounded-[2px] border border-line bg-paper p-6 hover:bg-ink hover:text-white focus-visible:bg-ink focus-visible:text-white lg:gap-6 lg:p-8 ${wide ? "lg:flex-row lg:gap-8" : ""}`}
     >
       <span className="t-title text-accent-text transition-colors duration-200 group-hover:text-accent group-focus-visible:text-accent lg:t-display"><span data-num>{s.number}</span></span>
@@ -98,7 +100,7 @@ export function Button({ href, children, size = "md", variant = "primary", icon,
   const v = variant === "primary" ? `bg-ink text-white hover:bg-accent hover:text-ink ${onAccent ? "border border-ink" : ""}` : "border border-ink text-ink hover:bg-beige";
   const Tag = href.startsWith("/") ? Link : "a";
   return (
-    <Tag href={href} className={`press inline-flex items-center justify-center gap-2 rounded-[2px] ${sz} ${v}`}>
+    <Tag href={href} data-magnetic={variant === "primary" || undefined} className={`press inline-flex items-center justify-center gap-2 rounded-[2px] ${sz} ${v}`}>
       {icon}
       {children}
     </Tag>

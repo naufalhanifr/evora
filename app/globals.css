@@ -92,13 +92,9 @@
     transition-delay: calc(var(--i, 0) * 80ms);
   }
 
-  /* Section titles: words rise 0.5 em, 50 ms stagger (spans added by RevealObserver). */
-  .js [data-words] .w {
-    display: inline-block; opacity: 0; transform: translateY(0.5em);
-    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
-    transition-delay: calc(var(--i, 0) * 50ms);
-  }
-  .js [data-words][data-in] .w { opacity: 1; transform: none; }
+  /* Hero headline words: hidden before hydration, GSAP brings them in (interactions.ts).
+     Safety net: if JS stalls, a late keyframe still shows them after 2.5 s. */
+  .js [data-hero-words] .w { opacity: 0; animation: show-late 0s 2.5s forwards; }
 
   /* Row top lines draw left to right, 300 ms. The real border is painted transparent
      (border-image) so its width and colour stay; the pseudo-element copies it and scales. */
@@ -147,6 +143,10 @@
     &:active { scale: 0.98; }
   }
 }
+
+/* Word spans for GSAP: inline-block so yPercent can move them. */
+[data-words] .w, [data-hero-words] .w { display: inline-block; }
+@keyframes show-late { to { opacity: 1; } }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(var(--rise)); }

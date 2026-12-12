@@ -82,9 +82,11 @@ export function SplitRows({ title, children, dark }: { title: string; children: 
 
 export function Steps({ steps, withTime }: { steps: (Step & { time?: string })[]; withTime?: boolean }) {
   return (
-    <ol className="grid gap-8 pt-4 md:grid-cols-2 lg:grid-cols-4">
+    <ol data-steps className="grid gap-8 pt-4 md:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
-        <li key={i} data-reveal style={{ "--i": i } as React.CSSProperties} className="flex flex-col gap-3 border-t-2 border-medium pt-4">
+        <li key={i} data-reveal style={{ "--i": i } as React.CSSProperties} className="relative flex flex-col gap-3 border-t-2 border-medium pt-4">
+          {/* Accent fill over the top rule, scrubbed by scroll (interactions.ts); decorative. */}
+          <span data-fill aria-hidden="true" className="absolute inset-x-0 -top-0.5 h-0.5 origin-left bg-accent" />
           <span className="t-title"><span data-num>0{i + 1}</span></span>
           <h3 className="t-heading">{s.name}</h3>
           <p className="t-body text-muted">{s.text}</p>

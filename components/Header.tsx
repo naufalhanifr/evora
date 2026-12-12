@@ -43,7 +43,7 @@ export function Header() {
               {n.label}
             </Link>
           ))}
-          <a href={mailto()} className="press t-label inline-flex h-12 items-center rounded-[2px] bg-ink px-6 text-white hover:bg-accent hover:text-ink">
+          <a href={mailto()} data-magnetic className="press t-label inline-flex h-12 items-center rounded-[2px] bg-ink px-6 text-white hover:bg-accent hover:text-ink">
             Start a project
           </a>
         </nav>

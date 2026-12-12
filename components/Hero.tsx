@@ -14,7 +14,13 @@ export function Hero() {
       <div className="wrap pb-12 lg:pb-16">
         <SectionHead n="§01" name="Hero" page="Home" />
         <div className="@container">
-          <h1 className="hero-in t-statement-sm mx-auto max-w-[960px] pt-8 text-center md:t-statement md:pt-[120px]">{home.hero}</h1>
+          <h1 data-hero-words className="t-statement-sm mx-auto max-w-[960px] pt-8 text-center md:t-statement md:pt-[120px]">
+            {home.hero.split(" ").map((w, i) => (
+              <span key={i}>
+                <span className="w">{w}</span>{" "}
+              </span>
+            ))}
+          </h1>
           {/* Scrolling out: the whole stage (wordmark + Evo, so Evo stays in the O) lags behind the page. */}
           <Parallax exit from={0} to={160} className="relative mt-[59px] h-[97.26cqw] md:mt-[46px] md:h-[32.77cqw]">
             <p aria-hidden="true" className={`hero-in-word ${word} top-[67.38cqw] md:top-[3.972cqw]`}>Evora</p>

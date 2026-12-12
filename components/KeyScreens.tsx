@@ -19,11 +19,12 @@ export function KeyScreens({ screens }: { screens: Screen[] }) {
     <>
       <div className="grid gap-8 lg:grid-cols-3">
         {screens.map((s, i) => (
-          <figure key={i} className={`flex flex-col gap-3 ${i === 0 ? "lg:col-span-2" : ""}`}>
+          <figure key={i} data-card className={`flex flex-col gap-3 ${i === 0 ? "lg:col-span-2" : ""}`}>
             <button
               type="button"
               onClick={() => show(s)}
               aria-label={`View ${s.name} larger`}
+              data-tilt
               className="press block w-full cursor-zoom-in hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:!translate-none"
             >
               <Placeholder label={s.label} className={s.className} />

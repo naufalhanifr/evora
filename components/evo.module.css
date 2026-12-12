@@ -16,11 +16,9 @@
 .evo:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
 
 .hop, .follow, .idle { position: absolute; inset: 0; transform-origin: 50% 95%; }
-/* Head turn: max 10° sideways, 6° up/down, 160 ms (vars set in Evo.tsx). */
-.follow {
-  transform: rotateY(var(--yaw, 0deg)) rotateX(var(--pitch, 0deg));
-  transition: transform 160ms var(--ease-out);
-}
+/* Head turn in degrees and pupil offset in Figma px, eased by GSAP in Evo.tsx (no CSS transition,
+   which would fight the per-frame updates). */
+.follow { transform: rotateY(calc(var(--yaw, 0) * 1deg)) rotateX(calc(var(--pitch, 0) * 1deg)); }
 .render { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
 /* Clicked art is 440 × 501 against idle 398 × 501, same baseline and centre (Brand file 2011:316 / 2011:320). */
 .clicked { left: -5.264%; width: 110.53%; opacity: 0; }
@@ -30,7 +28,7 @@
 .eye { position: absolute; clip-path: inset(0 round 9999px); }
 .sclera, .lidShadow { position: absolute; inset: 0; background: url(/images/evo/sclera.svg) center / 100% 100%; }
 .lidShadow { background-image: url(/images/evo/lid-shadow.svg); }
-.irisMove { position: absolute; inset: 0; translate: var(--px, 0) var(--py, 0); transition: translate 160ms var(--ease-out); }
+.irisMove { position: absolute; inset: 0; translate: calc(var(--px, 0) * 100cqw / 270.162) calc(var(--py, 0) * 100cqw / 270.162); }
 .iris {
   position: absolute;
   border-radius: 9999px;
@@ -50,27 +48,14 @@
   .evo:active { scale: 0.98; }
   /* One synced 3 s loop: sway ±4° Y, nod 1.5° X, breathe 1.5 %. */
   .idle { animation: idle 3s var(--ease-in-out) infinite; }
-  /* Glance only while idle; following the cursor owns the iris. */
-  .evo:not([data-follow]) .iris { animation: glance 6s var(--ease-in-out) infinite; }
   .lid { animation: blink 3.5s linear infinite; }
   .hi .hop { animation: hop 2s var(--ease-out); }
   .hi .idle { animation-play-state: paused; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .irisMove { transition: none; }
 }
 
 @keyframes idle {
   0%, 100% { transform: rotateY(4deg) rotateX(0deg) scaleY(1); }
   50% { transform: rotateY(-4deg) rotateX(1.5deg) scaleY(1.015); }
-}
-/* Self glance, offsets in Figma px (4.869 / 1.623 / 2.029 of 270.162). */
-@keyframes glance {
-  0%, 16% { transform: none; }
-  20%, 36% { transform: translate(1.8cqw, -0.6cqw); }
-  40%, 56% { transform: translate(-1.8cqw, 0.45cqw); }
-  60%, 76% { transform: translate(0.6cqw, -0.75cqw); }
-  80%, 100% { transform: none; }
 }
 /* Lid drops over the eye for ~120 ms. */
 @keyframes blink {

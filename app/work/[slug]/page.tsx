@@ -34,7 +34,7 @@ function Rows({ rows }: { rows: { label: string; text: string }[] }) {
 
 function ComingSoonTile({ label }: { label: string }) {
   return (
-    <div className="flex flex-1 flex-col gap-4 border border-line p-6 lg:p-8">
+    <div data-card className="flex flex-1 flex-col gap-4 border border-line p-6 lg:p-8">
       <p className="t-meta text-muted">{label}</p>
       <Badge meta={comingSoon.meta} />
       <p className="t-heading">{comingSoon.name}</p>
