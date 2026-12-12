@@ -64,7 +64,7 @@ export function DribbbleGrid() {
   }, []);
 
   return (
-    <div ref={grid} className="@container flex flex-col gap-3 lg:gap-8">
+    <div ref={grid} data-no-reveal className="@container flex flex-col gap-3 lg:gap-8">
       {rows.map((row, r) => (
         <div key={r} data-row className="flex w-max gap-3 lg:gap-8">
           {Array.from({ length: copies }, (_, c) =>

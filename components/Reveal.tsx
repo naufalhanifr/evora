@@ -21,7 +21,9 @@ export function RevealObserver() {
       document.querySelectorAll(sel).forEach((el) => {
         if (!below(el) || el.hasAttribute(attr)) return;
         // Skip anything inside a block that already reveals as a whole.
-        if (attr === "data-reveal" && (el.parentElement?.closest("[data-reveal]") || el.closest("[data-card]"))) return;
+        // [data-no-reveal]: blocks with their own motion (Dribbble rows slide copies in sideways, so a
+        // tile would enter view still hidden, Brief 13).
+        if (attr === "data-reveal" && (el.parentElement?.closest("[data-reveal]") || el.closest("[data-card],[data-no-reveal]"))) return;
         el.setAttribute(attr, "");
         const i = [...(el.parentElement?.children ?? [])].indexOf(el);
         if (!(el as HTMLElement).style.getPropertyValue("--i")) (el as HTMLElement).style.setProperty("--i", String(Math.min(i, 6)));
