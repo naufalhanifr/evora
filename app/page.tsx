@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { DribbbleGrid } from "@/components/DribbbleGrid";
 import { ComingSoonCard, ExternalLink, Section, SectionHead, ServiceTile } from "@/components/ui";
 import { home, mailto, services, site, steps, workImages } from "@/content/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const jsonLd = {
   "@context": "https://schema.org",

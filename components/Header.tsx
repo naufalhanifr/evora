@@ -89,8 +89,15 @@ export function Header() {
       setOpen(false);
       document.querySelector<HTMLElement>('[aria-controls="mobile-menu"]')?.focus();
     };
+    // The menu is lg:hidden; without this a menu left open stays "open" (paper bar) after widening to desktop.
+    const wide = matchMedia("(min-width: 64rem)");
+    const onWide = () => wide.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
 
   const t = TONE[open ? "light" : tone];

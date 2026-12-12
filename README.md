@@ -6,8 +6,8 @@ Portfolio and services site for Evora Studio (Naufal Hanif R., product designer)
 
 - Next.js 15 (App Router, every route statically generated), React 19, TypeScript
 - Tailwind CSS v4, design tokens in `app/globals.css`
-- GSAP ScrollTrigger for the Dribbble grid shrink, CSS keyframes for everything else
-- Vercel Analytics and Speed Insights
+- GSAP ScrollTrigger drives the reveals and the Dribbble grid drift, Lenis the smooth scroll, Motion the parallax; CSS handles the rest
+- No analytics and no third-party requests (CSP is `default-src 'self'`, see `next.config.ts`)
 
 ## Run
 
