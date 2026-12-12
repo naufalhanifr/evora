@@ -13,9 +13,12 @@ export function SmoothScroll() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
-    // Brief 6: lighter feel. Higher lerp catches up faster; touch keeps native scrolling.
+    // Brief 7: macOS trackpads and mice already scroll with OS inertia; smoothing on top only adds
+    // lag, so wheel stays native there (Lenis still drives anchors and syncs ScrollTrigger).
+    // Elsewhere notched wheels get a short smoothing; touch is always native.
     const lenis = new Lenis({
-      lerp: 0.15,
+      lerp: 0.25,
+      smoothWheel: !navigator.userAgent.includes("Mac"),
       wheelMultiplier: 1,
       syncTouch: false,
       anchors: true,

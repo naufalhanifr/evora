@@ -28,8 +28,18 @@ export function Section({ id, className = "", children }: { id?: string; classNa
 }
 
 // DS Link type=link. Hover colour only on light backgrounds (onAccent skips it).
-// Up-right arrow nudges along its own direction, 8 px (DS motion/distance/nudge), 200 ms. Needs `group` on the link.
-export const arrowOut = "shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1.5 group-hover:-translate-y-1.5 group-focus-visible:translate-x-1.5 group-focus-visible:-translate-y-1.5 motion-reduce:!translate-none";
+// Up-right arrow on hover/focus: flies out top-right while a copy slides in from bottom-left
+// (200 ms, DS fast). Clipped by its own box, so nothing shifts. Needs `group` on the link.
+// Reduced motion: no movement (DS: colour change only).
+const slide = "transition-transform duration-200 ease-out";
+export function ArrowOut({ size = 20 }: { size?: number }) {
+  return (
+    <span className="relative inline-flex shrink-0 overflow-hidden" style={{ width: size, height: size }}>
+      <ArrowUpRight size={size} className={`${slide} motion-safe:group-hover:translate-x-full motion-safe:group-hover:-translate-y-full motion-safe:group-focus-visible:translate-x-full motion-safe:group-focus-visible:-translate-y-full`} />
+      <ArrowUpRight size={size} className={`${slide} absolute inset-0 -translate-x-full translate-y-full motion-safe:group-hover:translate-x-0 motion-safe:group-hover:translate-y-0 motion-safe:group-focus-visible:translate-x-0 motion-safe:group-focus-visible:translate-y-0`} />
+    </span>
+  );
+}
 
 export function ExternalLink({ href, children, large, onAccent }: { href: string; children: ReactNode; large?: boolean; onAccent?: boolean }) {
   const external = href.startsWith("http");
@@ -37,10 +47,10 @@ export function ExternalLink({ href, children, large, onAccent }: { href: string
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`press group inline-flex items-center gap-2 py-1 underline decoration-from-font ${onAccent ? "" : "hover:text-accent-text"} ${large ? "t-label lg:t-heading" : "t-label"}`}
+      className={`press group inline-flex items-center gap-2 py-1 underline decoration-from-font underline-offset-[0.12em] hover:underline-offset-[0.28em] focus-visible:underline-offset-[0.28em] ${onAccent ? "" : "hover:text-accent-text"} ${large ? "t-label lg:t-heading" : "t-label"}`}
     >
       {children}
-      <ArrowUpRight size={large ? 24 : 20} className={arrowOut} />
+      <ArrowOut size={large ? 24 : 20} />
       {external && <span className="sr-only">(opens in a new tab)</span>}
     </a>
   );

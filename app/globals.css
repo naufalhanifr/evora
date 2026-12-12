@@ -137,7 +137,7 @@
 
 /* Press feedback for buttons, tiles, cards, links (hover itself is hover-capable devices only in Tailwind v4). */
 @utility press {
-  transition-property: color, background-color, border-color, scale, translate;
+  transition-property: color, background-color, border-color, text-underline-offset, scale, translate;
   transition-duration: 200ms;
   transition-timing-function: var(--ease-out);
   @media (prefers-reduced-motion: no-preference) {
