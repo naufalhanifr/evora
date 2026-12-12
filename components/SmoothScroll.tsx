@@ -5,6 +5,7 @@ import "lenis/dist/lenis.css";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect } from "react";
+import { nativeWheel } from "./nativeWheel";
 
 // Smooth scroll (user request, an exception to the DS "no scroll-jacking" rule). Lenis moves the
 // native scroll position, so Motion's useScroll keeps reading window scroll; ScrollTrigger is
@@ -18,7 +19,7 @@ export function SmoothScroll() {
     // Elsewhere notched wheels get a short smoothing; touch is always native.
     const lenis = new Lenis({
       lerp: 0.25,
-      smoothWheel: !navigator.userAgent.includes("Mac"),
+      smoothWheel: !nativeWheel(),
       wheelMultiplier: 1,
       syncTouch: false,
       anchors: true,

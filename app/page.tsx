@@ -120,7 +120,7 @@ export default function Home() {
             <span className="hidden lg:block"><ExternalLink href={site.dribbble}>{home.dribbbleLink}</ExternalLink></span>
           </div>
         </div>
-        <div className="mx-auto max-w-[1440px] pb-8 lg:pb-12">
+        <div className="pb-8 lg:pb-12">
           <DribbbleGrid />
         </div>
         <div className="wrap flex justify-end lg:hidden">

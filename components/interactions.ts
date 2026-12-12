@@ -28,15 +28,17 @@ export function interactions(fold: number) {
       }),
     );
 
-    // Tiles and cards below the fold: staggered entrance per batch; scrolling back up past the
-    // start line plays it in reverse ("play none none reverse"). Cards on screen at load are skipped.
-    const cards = all("[data-card]").filter((el) => el.getBoundingClientRect().top > fold);
-    gsap.set(cards, { opacity: 0, y: 32 });
-    ScrollTrigger.batch(cards, {
-      start: "top 88%",
-      onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out", stagger: 0.08, overwrite: true }),
-      onLeaveBack: (batch) => gsap.to(batch, { opacity: 0, y: 32, duration: 0.4, ease: "power2.in", stagger: 0.04, overwrite: true }),
-    });
+    // Tiles and cards below the fold rise in tied to scroll position (light 0.5 s smoothing), so
+    // scrolling back up rewinds them at the speed of the hand instead of replaying a fixed-length
+    // tween (Brief 8). Cards on screen at load are skipped, so nothing above the fold dims.
+    all("[data-card]")
+      .filter((el) => el.getBoundingClientRect().top > fold)
+      .forEach((card) =>
+        gsap.fromTo(card, { opacity: 0, y: 32 }, {
+          opacity: 1, y: 0, ease: "power2.out",
+          scrollTrigger: { trigger: card, start: "top 96%", end: "top 72%", scrub: 0.5 },
+        }),
+      );
 
     // Process steps: the accent line fills step by step with scroll progress.
     all("[data-steps]").forEach((list) =>
