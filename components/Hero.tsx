@@ -1,7 +1,6 @@
 import { home } from "@/content/site";
 import { Evo } from "./Evo";
 import { Parallax } from "./Parallax";
-import { SectionHead } from "./ui";
 
 // Stage geometry from Figma: desktop stage 1312 wide, mobile 328 wide.
 // Values are cqw of the stage, so the wordmark always spans the content width
@@ -12,7 +11,6 @@ export function Hero() {
   return (
     <section id="top" className="overflow-hidden">
       <div className="wrap pb-12 lg:pb-16">
-        <SectionHead n="§01" name="Hero" page="Home" />
         <div className="@container">
           <h1 data-hero-words className="t-statement-sm mx-auto max-w-[960px] pt-8 text-center md:t-statement md:pt-[120px]">
             {home.hero.split(" ").map((w, i) => (

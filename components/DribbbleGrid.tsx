@@ -16,8 +16,8 @@ export function DribbbleGrid() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
-    // Scroll-linked shrink, no pin (vault 05 §5). Reduced motion: no tween at all, the grid
-    // stays at 1.0 so its layout height matches what is drawn (no empty band below it).
+    // Scroll-linked zoom out, no pin (vault 05 §5): the grid enters zoomed in and settles at its
+    // own size, never smaller (Brief 5). Reduced motion: no tween, the grid stays at 1.
     mm.add(
       {
         desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
@@ -25,10 +25,11 @@ export function DribbbleGrid() {
       },
       (ctx) => {
         const { desktop } = ctx.conditions as Record<string, boolean>;
-        const end = desktop ? 0.5 : 0.78;
-        const st = { trigger: grid.current, start: "top bottom", end: desktop ? "bottom top" : "top top", scrub: true };
-        gsap.fromTo(grid.current, { scale: 1 }, { scale: end, ease: "power2.out", transformOrigin: "50% 50%", transformPerspective: 1200, scrollTrigger: st });
-        if (desktop) gsap.fromTo(mid.current, { y: -340 }, { y: 10, ease: "power2.out", scrollTrigger: st });
+        gsap.fromTo(grid.current, { scale: desktop ? 1.3 : 1.15 }, {
+          scale: 1, ease: "none", transformOrigin: "50% 0%",
+          scrollTrigger: { trigger: grid.current, start: "top bottom", end: "top 30%", scrub: true },
+        });
+        if (desktop) gsap.fromTo(mid.current, { y: -340 }, { y: 10, ease: "power2.out", scrollTrigger: { trigger: grid.current, start: "top bottom", end: "bottom top", scrub: true } });
       },
     );
     return () => mm.revert();

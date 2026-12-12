@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { RevealObserver } from "@/components/Reveal";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const sans = Schibsted_Grotesk({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-schibsted" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--font-plex-mono" });
+// Self-hosted (latin subset from Google Fonts, OFL), so the build never fetches fonts.
+const sans = localFont({ src: "./fonts/schibsted-grotesk-latin.woff2", weight: "400 700", variable: "--font-schibsted" });
+const mono = localFont({ src: "./fonts/ibm-plex-mono-400-latin.woff2", weight: "400", variable: "--font-plex-mono" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -37,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <RevealObserver />
+        <SmoothScroll />
         <Analytics />
         <SpeedInsights />
       </body>

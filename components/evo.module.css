@@ -28,7 +28,7 @@
 .eye { position: absolute; clip-path: inset(0 round 9999px); }
 .sclera, .lidShadow { position: absolute; inset: 0; background: url(/images/evo/sclera.svg) center / 100% 100%; }
 .lidShadow { background-image: url(/images/evo/lid-shadow.svg); }
-.irisMove { position: absolute; inset: 0; translate: calc(var(--px, 0) * 100cqw / 270.162) calc(var(--py, 0) * 100cqw / 270.162); }
+.irisMove { position: absolute; inset: 0; translate: calc((var(--bx, 0) + var(--px, 0)) * 100cqw / 270.162) calc((var(--by, 0) + var(--py, 0)) * 100cqw / 270.162); }
 .iris {
   position: absolute;
   border-radius: 9999px;

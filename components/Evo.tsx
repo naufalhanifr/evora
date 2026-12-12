@@ -13,6 +13,10 @@ const eyes: Eye[] = [
   { l: 90.48, t: 126.99, w: 39.761, h: 31.647, iris: { l: 9.74, t: 0.41, w: 30.024, h: 32.458 }, lid: { t: -39, w: 43.437, h: 37.16 } },
   { l: 171.62, t: 125.37, w: 38.95, h: 32.458, iris: { l: -1.22, t: 3.25, w: 27.589, h: 31.647 }, lid: { t: -39.81, w: 42.626, h: 37.972 } },
 ];
+// Figma rests each iris against a different side of its eye (left eye looks right, right eye
+// looks left), so a shared offset clipped one iris and not the other: cross-eyed. Each iris is
+// first centred in its eye, then both move by the same --px/--py.
+const centre = (e: Eye) => ({ ["--bx" as string]: (e.w - e.iris.w) / 2 - e.iris.l, ["--by" as string]: (e.h - e.iris.h) / 2 - e.iris.t });
 const CLIP_MS = 2000;
 const IDLE_MS = 2500; // mouse still this long: ease back to centre and resume the glance loop
 
@@ -64,7 +68,8 @@ export function Evo() {
       else if (!still && !following) glance.play();
     });
     io.observe(el);
-    // Pupils max 12 px (clipped by the sclera), body max 10° sideways and 6° up/down.
+    // Pupils max 5 × 3 px, inside the free room of both eyes (4.9 and 5.7 px wide), so neither
+    // iris is clipped more than the other. Body max 10° sideways and 6° up/down.
     const look = (x: number, y: number, holdMs: number) => {
       const r = el.getBoundingClientRect();
       let dx = (x - (r.left + r.width / 2)) / (window.innerWidth / 2);
@@ -74,8 +79,8 @@ export function Evo() {
       dy /= m;
       following = true;
       glance.pause();
-      px(dx * 12);
-      py(dy * 8);
+      px(dx * 5);
+      py(dy * 3);
       if (!still) {
         yaw(dx * 10);
         pitch(-dy * 6);
@@ -119,7 +124,7 @@ export function Evo() {
               {/* eslint-disable-next-line @next/next/no-img-element -- layered art, sized by cqw */}
               <img src="/images/evo/evo-idle.webp" alt="Evo, the Evora fox" className={styles.render} fetchPriority="high" />
               {eyes.map((e, i) => (
-                <span key={i} className={styles.eye} style={{ left: u(e.l), top: u(e.t), width: u(e.w), height: u(e.h) }}>
+                <span key={i} className={styles.eye} style={{ left: u(e.l), top: u(e.t), width: u(e.w), height: u(e.h), ...centre(e) }}>
                   <span className={styles.sclera} />
                   <span className={styles.irisMove}>
                     <span
