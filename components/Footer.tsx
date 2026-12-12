@@ -9,7 +9,9 @@ const colHead = "t-meta text-inverse-muted";
 
 export function Footer() {
   return (
-    <footer className="bg-ink text-white">
+    // overflow-clip: the wordmark starts 80 px low (Parallax enter); unclipped it made the page 80 px
+    // taller until it rose, so scroll positions measured near the end went stale (Brief 14).
+    <footer className="overflow-clip bg-ink text-white">
       <div className="wrap pb-12">
         <div className="flex flex-wrap gap-4 py-8 lg:flex-nowrap lg:gap-8 lg:py-12">
           <div className="flex w-[calc(50%-8px)] flex-col items-start lg:w-[304px] lg:gap-1">

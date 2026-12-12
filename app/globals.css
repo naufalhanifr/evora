@@ -84,13 +84,21 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Reveal: hidden only when JS runs, so text stays readable without it. */
-  .js [data-reveal]:not([data-in]) { opacity: 0; transform: translateY(16px); }
+  /* translate (not transform): GSAP writes transform on tilt cards, which would cancel it. */
+  .js [data-reveal]:not([data-in]) { opacity: 0; translate: 0 16px; }
+  /* [data-above]: left through the top, so it comes back down from above when scrolling up. */
+  .js [data-reveal][data-above]:not([data-in]) { translate: 0 -16px; }
   /* The reveal transition (and its stagger delay) only lives until [data-done]; after that the
      element's own hover/press transitions (e.g. the press utility) apply again. */
   .js [data-reveal]:not([data-done]) {
-    transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+    transition: opacity 400ms var(--ease-out), translate 400ms var(--ease-out);
     transition-delay: calc(var(--i, 0) * 80ms);
   }
+
+  /* Section title words rise one after another, 60 ms apart. */
+  .js [data-words] .w { transition: opacity 500ms var(--ease-out), translate 500ms var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
+  .js [data-words]:not([data-in]) .w { opacity: 0; translate: 0 50%; }
+  .js [data-words][data-above]:not([data-in]) .w { translate: 0 -50%; }
 
   /* Hero headline words: hidden before hydration, GSAP brings them in (interactions.ts).
      Safety net: if JS stalls, a late keyframe still shows them after 2.5 s. */
@@ -127,6 +135,7 @@
     transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
     transition-delay: calc(var(--i, 0) * 60ms);
   }
+  .js [data-letters][data-above]:not([data-in]) span { transform: translateY(-40px); }
   .js [data-letters][data-in] span { opacity: 1; transform: none; }
 
   /* Hero load: CSS so it runs before hydration (NFR2). */

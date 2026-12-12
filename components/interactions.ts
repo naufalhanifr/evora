@@ -4,9 +4,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // GSAP scroll and pointer interactions, wired by data attributes. Everything lives in one
 // matchMedia context: reduced motion never registers it, and the returned revert() kills every
 // tween, ScrollTrigger and listener (called on unmount and before each route change).
-// Only transform and opacity are animated. Elements here are not touched by the CSS reveal,
-// so each element is animated by one library.
-export function interactions(fold: number) {
+// Only transform and opacity are animated. Scroll reveals (titles, cards, text) are not here: they
+// all run through RevealObserver + CSS (Brief 14), so each element is animated by one system.
+export function interactions() {
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
   const all = <T extends Element = HTMLElement>(sel: string) => gsap.utils.toArray<T>(sel);
@@ -19,26 +19,6 @@ export function interactions(fold: number) {
       gsap.fromTo(words, { opacity: 0, yPercent: 60 }, { opacity: 1, yPercent: 0, duration: 0.7, ease: "power3.out", stagger: 0.04, delay: 0.1 });
       gsap.to("[data-hero-words]", { y: -48, opacity: 0.4, ease: "none", scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: 0.6 } });
     }
-
-    // Section titles (split into words by RevealObserver): scrubbed in as they rise into view.
-    all("[data-words]").forEach((h) =>
-      gsap.fromTo(h.querySelectorAll(".w"), { opacity: 0, yPercent: 50 }, {
-        opacity: 1, yPercent: 0, stagger: 0.08, ease: "none",
-        scrollTrigger: { trigger: h, start: "top 92%", end: "top 62%", scrub: 0.6 },
-      }),
-    );
-
-    // Tiles and cards below the fold rise in tied to scroll position (light 0.5 s smoothing), so
-    // scrolling back up rewinds them at the speed of the hand instead of replaying a fixed-length
-    // tween (Brief 8). Cards on screen at load are skipped, so nothing above the fold dims.
-    all("[data-card]")
-      .filter((el) => el.getBoundingClientRect().top > fold)
-      .forEach((card) =>
-        gsap.fromTo(card, { opacity: 0, y: 32 }, {
-          opacity: 1, y: 0, ease: "power2.out",
-          scrollTrigger: { trigger: card, start: "top 96%", end: "top 72%", scrub: 0.5 },
-        }),
-      );
 
     // Process steps: the accent line fills step by step with scroll progress.
     all("[data-steps]").forEach((list) =>
