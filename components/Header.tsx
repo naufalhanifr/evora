@@ -28,13 +28,18 @@ export function Header() {
   useEffect(() => {
     if (!open) return;
     menuRef.current?.querySelector("a")?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      document.querySelector<HTMLElement>('[aria-controls="mobile-menu"]')?.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // transform-gpu: own GPU layer, so 3D-rotated content (Evo head turn, tilted tiles) cannot paint through it in Safari.
   return (
-    <header className={`sticky top-0 z-50 border-b bg-paper transition-colors duration-200 ${scrolled || open ? "border-line" : "border-transparent"}`}>
+    <header className={`sticky top-0 z-50 transform-gpu border-b bg-paper transition-colors duration-200 ${scrolled || open ? "border-line" : "border-transparent"}`}>
       <div className="wrap flex items-center justify-between py-1.5 lg:py-[18px]">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-2 lg:flex">
@@ -58,7 +63,9 @@ export function Header() {
         </button>
       </div>
       {open && (
-        <div id="mobile-menu" ref={menuRef} className="wrap flex flex-col pb-6 lg:hidden">
+        // Overlay below the bar, not in flow: opening it must not move the page, or an anchor target
+        // measured with the menu open is off by the menu height once it closes (Brief 10, DevOps).
+        <div id="mobile-menu" ref={menuRef} className="wrap absolute inset-x-0 top-full flex flex-col border-b border-line bg-paper pb-6 lg:hidden">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="press t-heading border-t border-line py-3">
               {n.label}

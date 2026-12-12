@@ -19,21 +19,10 @@ export function DribbbleGrid() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
-    // Reduced motion: none of this runs; rows sit at 0 (the originals) and the grid at scale 1.
+    // Reduced motion: none of this runs; rows sit at 0 (the originals).
     mm.add(
-      {
-        desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        mobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
-      },
-      (ctx) => {
-        const { desktop } = ctx.conditions as Record<string, boolean>;
-        // Enters zoomed in and settles at its own size, never smaller (Brief 5). Origin top, so the
-        // zoom never reaches over the title.
-        gsap.fromTo(grid.current, { scale: desktop ? 1.3 : 1.15 }, {
-          scale: 1, ease: "none", transformOrigin: "50% 0%",
-          scrollTrigger: { trigger: grid.current, start: "top bottom", end: "top 30%", scrub: 0.6 },
-        });
-
+      "(prefers-reduced-motion: no-preference)",
+      () => {
         // Rows drift sideways, alternating direction, tied to scroll position: faster scroll, faster
         // drift. quickTo eases each row toward its target; the drawn x wraps by one period (3 shots).
         const els = gsap.utils.toArray<HTMLElement>("[data-row]", grid.current);
@@ -60,7 +49,7 @@ export function DribbbleGrid() {
   }, []);
 
   return (
-    <div ref={grid} className="@container flex flex-col gap-3 will-change-transform lg:gap-8">
+    <div ref={grid} className="@container flex flex-col gap-3 lg:gap-8">
       {rows.map((row, r) => (
         <div key={r} data-row className="flex w-max gap-3 will-change-transform lg:gap-8">
           {Array.from({ length: COPIES }, (_, c) =>

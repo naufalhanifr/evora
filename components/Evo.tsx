@@ -17,16 +17,22 @@ const eyes: Eye[] = [
 // looks left), so a shared offset clipped one iris and not the other: cross-eyed. Each iris is
 // first centred in its eye, then both move by the same --px/--py.
 const centre = (e: Eye) => ({ ["--bx" as string]: (e.w - e.iris.w) / 2 - e.iris.l, ["--by" as string]: (e.h - e.iris.h) / 2 - e.iris.t });
-// Click frames from UIUX (Brand v1.5, Figma 2045:42–48), same 440 × 501 canvas as the Clicked art.
-// Frame 00 is Idle itself, so the live Idle (with following eyes) stands in for it.
-const FRAMES = ["01-anticipation", "02-stretch", "03-paw-half", "04-hop-peak", "05-overshoot", "06-land-squash", "07-clicked"];
-const frameSrc = (n: string, x = "") => `/images/evo/evo-click-${n}${x}.webp`;
-// Forward, ms per frame (~12 fps; 03 is the weakest frame, so it stays under 1/12 s). Then hold on
-// 07 and lower the paw back through 04 → 03 → 02, with no squash and no second hop. Total ≈ 2 s (05 §5).
-const FORWARD = [90, 60, 60, 90, 80, 80];
-const HOLD = 1.2;
-const BACK = [3, 2, 1];
-const BACK_MS = 55;
+// Click frames from UIUX (Brand v1.6), same 440 × 501 canvas as the Clicked art. evo-click-00 and
+// evo-return-06 are Idle itself, so the live Idle (with following eyes) stands in for both; that also
+// skips the R5 → R6 hard cut. Forward plays click-01…17 (~24 fps), holds Clicked for HOLD s, then
+// return-01…05 back to Idle. Total ≈ 2 s (05 §5). Any frame count works: edit the lists, FPS, MS.
+const pad = (i: number) => String(i).padStart(2, "0");
+const FORWARD = Array.from({ length: 17 }, (_, i) => `evo-click-${pad(i + 1)}`);
+const BACK = Array.from({ length: 5 }, (_, i) => `evo-return-${pad(i + 1)}`);
+const FRAMES = [...FORWARD, ...BACK];
+const FPS = 24;
+// ms overrides: the 05 → 06 hard cut (feet/arm) shown as briefly as possible.
+const MS: Partial<Record<string, number>> = { "evo-click-05": 30, "evo-click-06": 30 };
+const HOP = { from: "evo-click-04", peak: "evo-click-10", land: "evo-click-13" }; // 40 px CSS hop: up from → end of peak, down → land
+const HOLD = 1;
+console.assert([HOP.from, HOP.peak, HOP.land].every((n) => FORWARD.includes(n)), "Evo: HOP names a frame not in FORWARD");
+// Desktop retina gets @2x; phones get 1x (Evo is ~220 css px there, and 22 decoded @2x frames ≈ 78 MB).
+const frameSrc = (n: string) => `/images/evo/${n}${matchMedia("(min-width: 1024px) and (min-resolution: 2dppx)").matches ? "@2x" : ""}.webp`;
 const IDLE_MS = 2500; // mouse still this long: ease back to centre and resume the glance loop
 
 export function Evo() {
@@ -109,7 +115,7 @@ export function Evo() {
       frames.forEach((f, j) => (f.style.opacity = j === i ? "1" : ""));
     };
     const load = () => Promise.all(frames.map((f) => {
-      if (!f.src) { f.srcset = f.dataset.srcset!; f.src = f.dataset.src!; }
+      if (!f.src) f.src = frameSrc(f.dataset.frame!);
       return f.decode().catch(() => undefined);
     }));
     let ready: Promise<unknown> | undefined;
@@ -128,17 +134,24 @@ export function Evo() {
 
     const clip = gsap.timeline({ paused: true, onComplete: () => el.removeAttribute("data-hi") });
     clip.call(() => { el.setAttribute("data-hi", ""); following = true; glance.pause(); });
-    if (still) clip.call(show, [6]).call(reset, [], 1.6).call(show, [-1], 1.75);
+    const last = FORWARD.length - 1; // Clicked; FRAMES starts with FORWARD, so indexes match
+    const ix = (n: string) => FRAMES.indexOf(n);
+    const ms = (n: string) => (MS[n] ?? 1000 / FPS) / 1000;
+    if (still) clip.call(show, [last]).call(reset, [], 1.6).call(show, [-1], 1.75);
     else {
+      const at: number[] = [];
       let t = 0;
-      FORWARD.forEach((ms, i) => { clip.call(show, [i], t); t += ms / 1000; });
-      clip.call(show, [6], t);
-      // Up from the stretch (02) to the peak (04), down through the overshoot, landed on 06.
-      clip.to(hop, { yPercent: -11.8, duration: 0.21, ease: "power2.out" }, 0.09);
-      clip.to(hop, { yPercent: 0, duration: 0.08, ease: "power2.in" }, 0.3);
+      FORWARD.forEach((n, i) => {
+        at.push(t);
+        clip.call(show, [i], t);
+        if (i < last) t += ms(n);
+      });
+      const up = at[ix(HOP.from)], top = at[ix(HOP.peak) + 1], down = at[ix(HOP.land)];
+      clip.to(hop, { yPercent: -11.8, duration: top - up, ease: "power2.out" }, up);
+      clip.to(hop, { yPercent: 0, duration: down - top, ease: "power2.in" }, top);
       t += HOLD;
       clip.call(reset, [], t - 0.4); // eyes back to centre while still hidden
-      BACK.forEach((f) => { clip.call(show, [f], t); t += BACK_MS / 1000; });
+      BACK.forEach((n) => { clip.call(show, [ix(n)], t); t += ms(n); });
       clip.call(show, [-1], t);
     }
     const onClick = () => !clip.isActive() && preload().then(() => { if (!dead && !clip.isActive()) clip.restart(); });
@@ -193,7 +206,7 @@ export function Evo() {
             </span>
             {FRAMES.map((n) => (
               // eslint-disable-next-line @next/next/no-img-element -- click frames, src set after load (Evo.tsx effect)
-              <img key={n} data-frame data-src={frameSrc(n)} data-srcset={`${frameSrc(n)} 1x, ${frameSrc(n, "@2x")} 2x`} alt="" className={`${styles.render} ${styles.clicked}`} />
+              <img key={n} data-frame={n} alt="" className={`${styles.render} ${styles.clicked}`} />
             ))}
           </span>
         </span>

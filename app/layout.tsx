@@ -15,7 +15,7 @@ const mono = localFont({ src: "./fonts/ibm-plex-mono-400-latin.woff2", weight: "
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: "%s · Evora Studio" },
+  title: { default: site.title, template: "%s | Evora Studio" },
   description: site.description,
   openGraph: { siteName: site.name, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },

@@ -4,7 +4,7 @@ export const site = {
   url: "https://www.evora-studio.com",
   name: "Evora Studio",
   owner: "Naufal Hanif R",
-  title: "Evora Studio — Naufal Hanif R., Product Designer",
+  title: "Evora Studio | Naufal Hanif R",
   description:
     "Evora Studio designs and builds digital products: product design (UI/UX), web development and mobile app development. Based in Bekasi, Indonesia, available worldwide.",
   email: "naufalhanifr001@gmail.com",
