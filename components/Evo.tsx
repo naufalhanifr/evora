@@ -25,9 +25,12 @@ const pad = (i: number) => String(i).padStart(2, "0");
 const FORWARD = Array.from({ length: 17 }, (_, i) => `evo-click-${pad(i + 1)}`);
 const BACK = Array.from({ length: 5 }, (_, i) => `evo-return-${pad(i + 1)}`);
 const FRAMES = [...FORWARD, ...BACK];
-const FPS = 24;
-// ms overrides: the 05 → 06 hard cut (feet/arm) shown as briefly as possible.
-const MS: Partial<Record<string, number>> = { "evo-click-05": 30, "evo-click-06": 30 };
+const FPS = 24; // fallback frame rate for frames without a timing below
+// Per-frame ms, eased per phase (Brief 11): slow anticipation (01–04), fast rise slowing into the
+// peak (05–10), accelerating fall (11–13), ease-out settle into Clicked (14–17). Return eases in and out.
+const MS = [60, 55, 50, 45, 28, 30, 34, 38, 44, 50, 40, 32, 28, 40, 50, 60, 70];
+const BACK_MS = [50, 45, 45, 50, 60];
+const OUT_MS = 90; // last return frame fades into Idle
 const HOP = { from: "evo-click-04", peak: "evo-click-10", land: "evo-click-13" }; // 40 px CSS hop: up from → end of peak, down → land
 const HOLD = 1;
 console.assert([HOP.from, HOP.peak, HOP.land].every((n) => FORWARD.includes(n)), "Evo: HOP names a frame not in FORWARD");
@@ -136,23 +139,32 @@ export function Evo() {
     clip.call(() => { el.setAttribute("data-hi", ""); following = true; glance.pause(); });
     const last = FORWARD.length - 1; // Clicked; FRAMES starts with FORWARD, so indexes match
     const ix = (n: string) => FRAMES.indexOf(n);
-    const ms = (n: string) => (MS[n] ?? 1000 / FPS) / 1000;
     if (still) clip.call(show, [last]).call(reset, [], 1.6).call(show, [-1], 1.75);
     else {
+      // Frame blending: each frame fades in over its own duration on top of the previous one, which
+      // is hidden once covered, so the art moves continuously instead of swapping hard at 24 fps.
+      // Later frames sit above earlier ones in the DOM, and Idle under all of them.
+      const layer = (i: number) => (i < 0 ? idlePose : frames[i]);
       const at: number[] = [];
-      let t = 0;
-      FORWARD.forEach((n, i) => {
-        at.push(t);
-        clip.call(show, [i], t);
-        if (i < last) t += ms(n);
-      });
+      let prev = -1, t = 0;
+      const step = (i: number, ms: number) => {
+        const d = ms / 1000;
+        clip.fromTo(layer(i), { opacity: 0 }, { opacity: 1, duration: d, ease: "none", immediateRender: false }, t);
+        clip.set(layer(prev), { opacity: 0 }, t + d);
+        at[i] = t;
+        prev = i;
+        t += d;
+      };
+      FORWARD.forEach((_, i) => step(i, MS[i] ?? 1000 / FPS));
       const up = at[ix(HOP.from)], top = at[ix(HOP.peak) + 1], down = at[ix(HOP.land)];
       clip.to(hop, { yPercent: -11.8, duration: top - up, ease: "power2.out" }, up);
       clip.to(hop, { yPercent: 0, duration: down - top, ease: "power2.in" }, top);
       t += HOLD;
       clip.call(reset, [], t - 0.4); // eyes back to centre while still hidden
-      BACK.forEach((n) => { clip.call(show, [ix(n)], t); t += ms(n); });
-      clip.call(show, [-1], t);
+      BACK.forEach((n, i) => step(ix(n), BACK_MS[i] ?? 1000 / FPS));
+      clip.set(idlePose, { opacity: 1 }, t);
+      clip.to(layer(prev), { opacity: 0, duration: OUT_MS / 1000, ease: "none" }, t);
+      clip.call(show, [-1], t + OUT_MS / 1000);
     }
     const onClick = () => !clip.isActive() && preload().then(() => { if (!dead && !clip.isActive()) clip.restart(); });
     el.addEventListener("click", onClick);

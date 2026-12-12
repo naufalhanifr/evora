@@ -11,31 +11,22 @@ import { nativeWheel } from "./nativeWheel";
 // native scroll position, so Motion's useScroll keeps reading window scroll; ScrollTrigger is
 // updated from Lenis and both run on GSAP's one ticker. Reduced motion: no Lenis at all.
 export function SmoothScroll() {
-  // Reload keeps the scroll position. Browsers restore it themselves, but Safari can restore after
-  // scroll scripts start and end up at the top (Brief 10), so on a reload that is still at the top
-  // once the page has loaded, put it back. Skipped for #hash URLs, where the anchor wins.
+  // Reload opens at the hero (Brief 11); Back/Forward still return to where the visitor was.
+  // Browsers decide from the mode the entry had when the page was left, so it is "manual" from
+  // pagehide (reload, close) and the head script in layout.tsx, and "auto" again once loaded or
+  // restored from the back/forward cache (no load event there).
   useEffect(() => {
-    // Storage can throw (blocked in some private modes); scroll restore is optional, never fatal.
-    const store = (v?: string) => {
-      try {
-        const k = `scroll:${location.pathname}`;
-        return v === undefined ? sessionStorage.getItem(k) : (sessionStorage.setItem(k, v), v);
-      } catch { return null; }
-    };
-    const save = () => store(String(Math.round(scrollY)));
-    window.addEventListener("pagehide", save);
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    const saved = Number(store());
-    let t: number | undefined;
-    const restore = () => { t = window.setTimeout(() => scrollY < 10 && window.scrollTo(0, saved), 100); };
-    if (nav?.type === "reload" && saved > 0 && !location.hash) {
-      if (document.readyState === "complete") restore();
-      else window.addEventListener("load", restore, { once: true });
-    }
+    const manual = (e: PageTransitionEvent) => !e.persisted && (history.scrollRestoration = "manual");
+    const auto = () => requestAnimationFrame(() => (history.scrollRestoration = "auto"));
+    const shown = (e: PageTransitionEvent) => e.persisted && auto();
+    if (document.readyState === "complete") auto();
+    else window.addEventListener("load", auto, { once: true });
+    window.addEventListener("pagehide", manual);
+    window.addEventListener("pageshow", shown);
     return () => {
-      window.removeEventListener("pagehide", save);
-      window.removeEventListener("load", restore);
-      clearTimeout(t);
+      window.removeEventListener("load", auto);
+      window.removeEventListener("pagehide", manual);
+      window.removeEventListener("pageshow", shown);
     };
   }, []);
 
