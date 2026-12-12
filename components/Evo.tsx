@@ -17,7 +17,16 @@ const eyes: Eye[] = [
 // looks left), so a shared offset clipped one iris and not the other: cross-eyed. Each iris is
 // first centred in its eye, then both move by the same --px/--py.
 const centre = (e: Eye) => ({ ["--bx" as string]: (e.w - e.iris.w) / 2 - e.iris.l, ["--by" as string]: (e.h - e.iris.h) / 2 - e.iris.t });
-const HOLD_S = 0.8; // in (~0.6 s) + hold + the same timeline reversed ≈ the 2 s click clip (05 §5)
+// Click frames from UIUX (Brand v1.5, Figma 2045:42–48), same 440 × 501 canvas as the Clicked art.
+// Frame 00 is Idle itself, so the live Idle (with following eyes) stands in for it.
+const FRAMES = ["01-anticipation", "02-stretch", "03-paw-half", "04-hop-peak", "05-overshoot", "06-land-squash", "07-clicked"];
+const frameSrc = (n: string, x = "") => `/images/evo/evo-click-${n}${x}.webp`;
+// Forward, ms per frame (~12 fps; 03 is the weakest frame, so it stays under 1/12 s). Then hold on
+// 07 and lower the paw back through 04 → 03 → 02, with no squash and no second hop. Total ≈ 2 s (05 §5).
+const FORWARD = [90, 60, 60, 90, 80, 80];
+const HOLD = 1.2;
+const BACK = [3, 2, 1];
+const BACK_MS = 55;
 const IDLE_MS = 2500; // mouse still this long: ease back to centre and resume the glance loop
 
 export function Evo() {
@@ -89,26 +98,50 @@ export function Evo() {
     // Touch: look at the tap for 600 ms. A tap on Evo itself plays the click clip instead.
     const onDown = (e: PointerEvent) => e.pointerType !== "mouse" && !(e.target instanceof Node && el.contains(e.target)) && look(e.clientX, e.clientY, 600);
     const onOut = (e: PointerEvent) => !e.relatedTarget && reset();
-    // Click clip (Brand file has only the Idle and Clicked poses, no in-betweens): squash, hop
-    // while the poses crossfade and the eyes look up, settle; then the same timeline in reverse.
-    // Reduced motion: pose swap only (05 §5). Button, so Enter and Space click too.
-    const [hop, idlePose, clicked] = [styles.hop, styles.idlePose, styles.clicked].map((c) => el.querySelector(`.${c}`));
-    let hold: gsap.core.Tween | undefined;
-    const clip = gsap.timeline({
-      paused: true,
-      onStart: () => el.setAttribute("data-hi", ""),
-      onComplete: () => { hold = gsap.delayedCall(HOLD_S, () => clip.reverse()); },
-      onReverseComplete: () => { el.removeAttribute("data-hi"); reset(); },
-    });
-    if (still) clip.set(idlePose, { opacity: 0, immediateRender: false }).set(clicked, { opacity: 1, immediateRender: false }).to({}, { duration: 0.6 });
-    else clip
-      .to(hop, { scaleX: 1.04, scaleY: 0.92, duration: 0.12, ease: "power2.in" })
-      .add(() => { following = true; glance.pause(); px(0); py(-3); }, 0)
-      .to(hop, { scaleX: 1, scaleY: 1, yPercent: -11.8, duration: 0.24, ease: "power2.out" })
-      .to(idlePose, { opacity: 0, duration: 0.2, ease: "none" }, "<")
-      .to(clicked, { opacity: 1, duration: 0.2, ease: "none" }, "<")
-      .to(hop, { yPercent: 0, duration: 0.26, ease: "back.out(1.7)" });
-    const onClick = () => !clip.isActive() && !el.hasAttribute("data-hi") && clip.restart();
+    // Click clip: frame sequence (squash/stretch baked into the art) plus the 40 px hop as a CSS
+    // translate, since the canvas has no room for it. Frames load after the page has loaded and are
+    // decoded before the first play, so no frame shows half-drawn. Reduced motion: pose swap only.
+    const hop = el.querySelector(`.${styles.hop}`);
+    const idlePose = el.querySelector<HTMLElement>(`.${styles.idlePose}`)!;
+    const frames = [...el.querySelectorAll<HTMLImageElement>("img[data-frame]")];
+    const show = (i: number) => {
+      idlePose.style.opacity = i < 0 ? "" : "0";
+      frames.forEach((f, j) => (f.style.opacity = j === i ? "1" : ""));
+    };
+    const load = () => Promise.all(frames.map((f) => {
+      if (!f.src) { f.srcset = f.dataset.srcset!; f.src = f.dataset.src!; }
+      return f.decode().catch(() => undefined);
+    }));
+    let ready: Promise<unknown> | undefined;
+    const preload = () => (ready ??= load());
+    // Warm the frames once the browser is idle after load; on Save-Data or 2g/3g the first click loads them.
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slow = conn?.saveData || /2g|3g/.test(conn?.effectiveType ?? "");
+    let idle: number | undefined;
+    const ric = typeof requestIdleCallback === "function"; // Safari has none
+    const warm = () => { idle = ric ? requestIdleCallback(preload, { timeout: 2000 }) : window.setTimeout(preload, 1000); };
+    if (!slow) {
+      if (document.readyState === "complete") warm();
+      else window.addEventListener("load", warm, { once: true });
+    }
+    let dead = false;
+
+    const clip = gsap.timeline({ paused: true, onComplete: () => el.removeAttribute("data-hi") });
+    clip.call(() => { el.setAttribute("data-hi", ""); following = true; glance.pause(); });
+    if (still) clip.call(show, [6]).call(reset, [], 1.6).call(show, [-1], 1.75);
+    else {
+      let t = 0;
+      FORWARD.forEach((ms, i) => { clip.call(show, [i], t); t += ms / 1000; });
+      clip.call(show, [6], t);
+      // Up from the stretch (02) to the peak (04), down through the overshoot, landed on 06.
+      clip.to(hop, { yPercent: -11.8, duration: 0.21, ease: "power2.out" }, 0.09);
+      clip.to(hop, { yPercent: 0, duration: 0.08, ease: "power2.in" }, 0.3);
+      t += HOLD;
+      clip.call(reset, [], t - 0.4); // eyes back to centre while still hidden
+      BACK.forEach((f) => { clip.call(show, [f], t); t += BACK_MS / 1000; });
+      clip.call(show, [-1], t);
+    }
+    const onClick = () => !clip.isActive() && preload().then(() => { if (!dead && !clip.isActive()) clip.restart(); });
     el.addEventListener("click", onClick);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
@@ -118,8 +151,12 @@ export function Evo() {
       clearTimeout(timer);
       io.disconnect();
       glance.kill();
-      hold?.kill();
-      clip.revert();
+      dead = true;
+      window.removeEventListener("load", warm);
+      if (ric) cancelIdleCallback(idle!); else clearTimeout(idle);
+      clip.kill();
+      gsap.set(hop, { clearProps: "transform" });
+      show(-1);
       el.removeEventListener("click", onClick);
       gsap.killTweensOf(s);
       window.removeEventListener("pointermove", onMove);
@@ -154,8 +191,10 @@ export function Evo() {
                 </span>
               ))}
             </span>
-            {/* eslint-disable-next-line @next/next/no-img-element -- second pose, swapped by CSS */}
-            <img src="/images/evo/evo-clicked.webp" alt="" className={`${styles.render} ${styles.clicked}`} loading="eager" />
+            {FRAMES.map((n) => (
+              // eslint-disable-next-line @next/next/no-img-element -- click frames, src set after load (Evo.tsx effect)
+              <img key={n} data-frame data-src={frameSrc(n)} data-srcset={`${frameSrc(n)} 1x, ${frameSrc(n, "@2x")} 2x`} alt="" className={`${styles.render} ${styles.clicked}`} />
+            ))}
           </span>
         </span>
       </span>

@@ -20,7 +20,7 @@
    which would fight the per-frame updates). */
 .follow { transform: rotateY(calc(var(--yaw, 0) * 1deg)) rotateX(calc(var(--pitch, 0) * 1deg)); }
 .render { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
-/* Clicked art is 440 × 501 against idle 398 × 501, same baseline and centre (Brand file 2011:316 / 2011:320). */
+/* Click frames are 440 × 501 against idle 398 × 501, same baseline and centre (Brand file 2011:316 / 2045:42–48). */
 .clicked { left: -5.264%; width: 110.53%; opacity: 0; }
 .idlePose { position: absolute; inset: 0; }
 
@@ -38,7 +38,7 @@
 }
 .lid { position: absolute; background: #f78c1a; }
 
-/* Click clip (pose crossfade + hop) is a GSAP timeline in Evo.tsx; [data-hi] is set while it plays. */
+/* Click clip (frame sequence + hop) is a GSAP timeline in Evo.tsx; [data-hi] is set while it plays. */
 
 @media (prefers-reduced-motion: no-preference) {
   .evo { transition: scale 200ms var(--ease-out); }
