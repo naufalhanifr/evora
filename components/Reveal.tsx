@@ -45,21 +45,30 @@ export function RevealObserver() {
     tag(LINES, "data-line");
     tag(REVEAL, "data-reveal");
 
+    // In at 30 % visible; out only once fully gone below the bottom edge (scrolling up), so the two
+    // lines never meet and a scroll resting on one cannot toggle it. Leaving through the top changes nothing.
+    const done = new Map<Element, number>();
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.setAttribute("data-in", "");
-          io.unobserve(e.target);
-          // Longest reveal is 6 × 80 ms stagger + 400 ms; then hand transitions back to hover/press.
-          window.setTimeout(() => e.target.setAttribute("data-done", ""), 1000);
+          const el = e.target;
+          clearTimeout(done.get(el));
+          if (e.isIntersecting && e.intersectionRatio >= 0.3) {
+            el.setAttribute("data-in", "");
+            // Longest reveal is 6 × 80 ms stagger + 400 ms; then hand transitions back to hover/press.
+            done.set(el, window.setTimeout(() => el.setAttribute("data-done", ""), 1000));
+          } else if (!e.isIntersecting && e.boundingClientRect.top > 0 && el.hasAttribute("data-in")) {
+            el.removeAttribute("data-done");
+            el.removeAttribute("data-in");
+          }
         }),
-      { threshold: [0.3] },
+      { threshold: [0, 0.3] },
     );
-    document.querySelectorAll(TRIGGERS).forEach((el) => !el.hasAttribute("data-in") && io.observe(el));
+    document.querySelectorAll(TRIGGERS).forEach((el) => io.observe(el));
     const revert = interactions(fold);
     return () => {
       io.disconnect();
+      done.forEach((t) => clearTimeout(t));
       revert();
     };
   }, [path]);

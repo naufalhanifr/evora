@@ -22,6 +22,7 @@
 .render { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
 /* Clicked art is 440 × 501 against idle 398 × 501, same baseline and centre (Brand file 2011:316 / 2011:320). */
 .clicked { left: -5.264%; width: 110.53%; opacity: 0; }
+.idlePose { position: absolute; inset: 0; }
 
 /* Eye: pill shape like Figma (radius = half the width, clamped). clip-path clips animated
    children in every engine; overflow + border-radius does not in WebKit. */
@@ -37,11 +38,7 @@
 }
 .lid { position: absolute; background: #f78c1a; }
 
-/* Pose swap, with or without reduced motion: fade 150 ms in, hold, back to Idle at 1.75 s. */
-.hi .clicked { animation: show 2s linear; }
-.hi .idlePose { animation: hide 2s linear; }
-@keyframes show { 0% { opacity: 0; } 7.5%, 87.5% { opacity: 1; } 95%, 100% { opacity: 0; } }
-@keyframes hide { 0% { opacity: 1; } 7.5%, 87.5% { opacity: 0; } 95%, 100% { opacity: 1; } }
+/* Click clip (pose crossfade + hop) is a GSAP timeline in Evo.tsx; [data-hi] is set while it plays. */
 
 @media (prefers-reduced-motion: no-preference) {
   .evo { transition: scale 200ms var(--ease-out); }
@@ -49,8 +46,7 @@
   /* One synced 3 s loop: sway ±4° Y, nod 1.5° X, breathe 1.5 %. */
   .idle { animation: idle 3s var(--ease-in-out) infinite; }
   .lid { animation: blink 3.5s linear infinite; }
-  .hi .hop { animation: hop 2s var(--ease-out); }
-  .hi .idle { animation-play-state: paused; }
+  [data-hi] .idle { animation-play-state: paused; }
 }
 
 @keyframes idle {
@@ -62,13 +58,4 @@
   0%, 94% { transform: none; }
   96% { transform: translateY(var(--blink)); }
   98%, 100% { transform: none; }
-}
-/* Click clip, 2 s: squash 120 ms, hop 40 px (11.8 % of 340), land, back to idle by 1.75 s. */
-@keyframes hop {
-  0% { transform: none; }
-  6% { transform: scale(1.04, 0.92); }
-  25% { transform: translateY(-11.8%); }
-  45% { transform: none; }
-  52% { transform: scale(1.02, 0.97); }
-  60%, 100% { transform: none; }
 }

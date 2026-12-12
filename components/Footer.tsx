@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { mailto, nav, site } from "@/content/site";
+import { ArrowUpRight } from "./icons";
 import { Parallax } from "./Parallax";
+import { arrowOut } from "./ui";
 
 const linkCls = "press t-label py-[11px] text-white hover:text-accent hover:underline lg:py-2.5";
+const outCls = `${linkCls} group inline-flex items-center gap-2`;
 const colHead = "t-meta text-inverse-muted";
 
 export function Footer() {
@@ -18,13 +21,13 @@ export function Footer() {
           </div>
           <div className="flex w-[calc(50%-8px)] flex-col items-start lg:w-[304px] lg:gap-1">
             <p className={colHead}>Links</p>
-            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className={linkCls}>LinkedIn</a>
-            <a href={site.dribbble} target="_blank" rel="noopener noreferrer" className={linkCls}>Dribbble</a>
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className={outCls}>LinkedIn<ArrowUpRight size={20} className={arrowOut} /><span className="sr-only">(opens in a new tab)</span></a>
+            <a href={site.dribbble} target="_blank" rel="noopener noreferrer" className={outCls}>Dribbble<ArrowUpRight size={20} className={arrowOut} /><span className="sr-only">(opens in a new tab)</span></a>
             <a href="#top" className={`${linkCls} lg:hidden`}>Back to top</a>
           </div>
           <div className="flex w-full flex-col items-start lg:w-[416px] lg:gap-1">
             <p className={colHead}>Email</p>
-            <a href={mailto()} className={linkCls}>{site.email}</a>
+            <a href={mailto()} className={outCls}>{site.email}<ArrowUpRight size={20} className={arrowOut} /></a>
           </div>
           <div className="hidden w-[192px] flex-col items-start gap-1 lg:flex">
             <p className={colHead}>Top</p>

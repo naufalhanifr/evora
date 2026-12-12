@@ -1,7 +1,7 @@
 "use client";
 
 import { gsap } from "gsap";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import styles from "./evo.module.css";
 
 // Layered Evo (glb not delivered yet). Geometry is in Figma px of a 270.162 × 340 box,
@@ -17,14 +17,11 @@ const eyes: Eye[] = [
 // looks left), so a shared offset clipped one iris and not the other: cross-eyed. Each iris is
 // first centred in its eye, then both move by the same --px/--py.
 const centre = (e: Eye) => ({ ["--bx" as string]: (e.w - e.iris.w) / 2 - e.iris.l, ["--by" as string]: (e.h - e.iris.h) / 2 - e.iris.t });
-const CLIP_MS = 2000;
+const HOLD_S = 0.8; // in (~0.6 s) + hold + the same timeline reversed ≈ the 2 s click clip (05 §5)
 const IDLE_MS = 2500; // mouse still this long: ease back to centre and resume the glance loop
 
 export function Evo() {
   const ref = useRef<HTMLButtonElement>(null);
-  const clip = useRef<number | undefined>(undefined);
-  const [hi, setHi] = useState(false);
-  useEffect(() => () => clearTimeout(clip.current), []);
 
   useEffect(() => {
     const el = ref.current;
@@ -92,6 +89,27 @@ export function Evo() {
     // Touch: look at the tap for 600 ms. A tap on Evo itself plays the click clip instead.
     const onDown = (e: PointerEvent) => e.pointerType !== "mouse" && !(e.target instanceof Node && el.contains(e.target)) && look(e.clientX, e.clientY, 600);
     const onOut = (e: PointerEvent) => !e.relatedTarget && reset();
+    // Click clip (Brand file has only the Idle and Clicked poses, no in-betweens): squash, hop
+    // while the poses crossfade and the eyes look up, settle; then the same timeline in reverse.
+    // Reduced motion: pose swap only (05 §5). Button, so Enter and Space click too.
+    const [hop, idlePose, clicked] = [styles.hop, styles.idlePose, styles.clicked].map((c) => el.querySelector(`.${c}`));
+    let hold: gsap.core.Tween | undefined;
+    const clip = gsap.timeline({
+      paused: true,
+      onStart: () => el.setAttribute("data-hi", ""),
+      onComplete: () => { hold = gsap.delayedCall(HOLD_S, () => clip.reverse()); },
+      onReverseComplete: () => { el.removeAttribute("data-hi"); reset(); },
+    });
+    if (still) clip.set(idlePose, { opacity: 0, immediateRender: false }).set(clicked, { opacity: 1, immediateRender: false }).to({}, { duration: 0.6 });
+    else clip
+      .to(hop, { scaleX: 1.04, scaleY: 0.92, duration: 0.12, ease: "power2.in" })
+      .add(() => { following = true; glance.pause(); px(0); py(-3); }, 0)
+      .to(hop, { scaleX: 1, scaleY: 1, yPercent: -11.8, duration: 0.24, ease: "power2.out" })
+      .to(idlePose, { opacity: 0, duration: 0.2, ease: "none" }, "<")
+      .to(clicked, { opacity: 1, duration: 0.2, ease: "none" }, "<")
+      .to(hop, { yPercent: 0, duration: 0.26, ease: "back.out(1.7)" });
+    const onClick = () => !clip.isActive() && !el.hasAttribute("data-hi") && clip.restart();
+    el.addEventListener("click", onClick);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     document.addEventListener("pointerout", onOut);
@@ -100,6 +118,9 @@ export function Evo() {
       clearTimeout(timer);
       io.disconnect();
       glance.kill();
+      hold?.kill();
+      clip.revert();
+      el.removeEventListener("click", onClick);
       gsap.killTweensOf(s);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
@@ -108,19 +129,12 @@ export function Evo() {
     };
   }, []);
 
-  // Button: Enter and Space fire onClick too.
-  const sayHi = () => {
-    if (hi) return;
-    setHi(true);
-    clip.current = window.setTimeout(() => setHi(false), CLIP_MS);
-  };
-
   return (
-    <button ref={ref} type="button" aria-label="Say hi to Evo" onClick={sayHi} className={`${styles.evo} ${hi ? styles.hi : ""}`}>
+    <button ref={ref} type="button" aria-label="Say hi to Evo" className={styles.evo}>
       <span className={styles.hop}>
         <span className={styles.follow}>
           <span className={styles.idle}>
-            <span className={`${styles.idlePose} absolute inset-0`}>
+            <span className={styles.idlePose}>
               {/* eslint-disable-next-line @next/next/no-img-element -- layered art, sized by cqw */}
               <img src="/images/evo/evo-idle.webp" alt="Evo, the Evora fox" className={styles.render} fetchPriority="high" />
               {eyes.map((e, i) => (

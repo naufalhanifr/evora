@@ -13,7 +13,11 @@ export function SmoothScroll() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
+    // Brief 6: lighter feel. Higher lerp catches up faster; touch keeps native scrolling.
     const lenis = new Lenis({
+      lerp: 0.15,
+      wheelMultiplier: 1,
+      syncTouch: false,
       anchors: true,
       stopInertiaOnNavigate: true,
       // The key-screen lightbox scrolls natively.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 // Scroll-linked drift (Motion's scroll hooks; the transform is written straight to the node,
@@ -20,7 +20,8 @@ export function Parallax({ children, className = "", zoom, from = zoom ? 24 : 40
   const ref = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: exit ? ["start start", "end start"] : enter ? ["start end", "end end"] : ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [from, to]);
+  // Overdamped spring (no overshoot, so zoom travel stays inside its margin): eases both directions.
+  const y = useSpring(useTransform(scrollYProgress, [0, 1], [from, to]), { stiffness: 200, damping: 30, mass: 0.4 });
   const apply = (v: number) => {
     if (inner.current) inner.current.style.translate = `0 ${v}px`;
   };
@@ -28,7 +29,7 @@ export function Parallax({ children, className = "", zoom, from = zoom ? 24 : 40
   useEffect(() => apply(y.get()));
   return (
     <div ref={ref} className={className}>
-      <div ref={inner} data-parallax className={zoom ? "absolute inset-0 scale-[1.25]" : "h-full"}>
+      <div ref={inner} data-parallax className={`will-change-[translate] ${zoom ? "absolute inset-0 scale-[1.25]" : "h-full"}`}>
         {children}
       </div>
     </div>

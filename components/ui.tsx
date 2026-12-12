@@ -28,6 +28,9 @@ export function Section({ id, className = "", children }: { id?: string; classNa
 }
 
 // DS Link type=link. Hover colour only on light backgrounds (onAccent skips it).
+// Up-right arrow nudges along its own direction, 8 px (DS motion/distance/nudge), 200 ms. Needs `group` on the link.
+export const arrowOut = "shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1.5 group-hover:-translate-y-1.5 group-focus-visible:translate-x-1.5 group-focus-visible:-translate-y-1.5 motion-reduce:!translate-none";
+
 export function ExternalLink({ href, children, large, onAccent }: { href: string; children: ReactNode; large?: boolean; onAccent?: boolean }) {
   const external = href.startsWith("http");
   return (
@@ -37,7 +40,7 @@ export function ExternalLink({ href, children, large, onAccent }: { href: string
       className={`press group inline-flex items-center gap-2 py-1 underline decoration-from-font ${onAccent ? "" : "hover:text-accent-text"} ${large ? "t-label lg:t-heading" : "t-label"}`}
     >
       {children}
-      <ArrowUpRight size={large ? 24 : 20} className="shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+      <ArrowUpRight size={large ? 24 : 20} className={arrowOut} />
       {external && <span className="sr-only">(opens in a new tab)</span>}
     </a>
   );

@@ -17,7 +17,7 @@ export function interactions(fold: number) {
     const words = all("[data-hero-words] .w");
     if (words.length) {
       gsap.fromTo(words, { opacity: 0, yPercent: 60 }, { opacity: 1, yPercent: 0, duration: 0.7, ease: "power3.out", stagger: 0.04, delay: 0.1 });
-      gsap.to("[data-hero-words]", { y: -48, opacity: 0.4, ease: "none", scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: true } });
+      gsap.to("[data-hero-words]", { y: -48, opacity: 0.4, ease: "none", scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: 0.6 } });
     }
 
     // Section titles (split into words by RevealObserver): scrubbed in as they rise into view.
@@ -28,17 +28,19 @@ export function interactions(fold: number) {
       }),
     );
 
-    // Tiles and cards below the fold: staggered entrance per batch, once.
+    // Tiles and cards below the fold: staggered entrance per batch; scrolling back up past the
+    // start line plays it in reverse ("play none none reverse"). Cards on screen at load are skipped.
     const cards = all("[data-card]").filter((el) => el.getBoundingClientRect().top > fold);
     gsap.set(cards, { opacity: 0, y: 32 });
     ScrollTrigger.batch(cards, {
-      start: "top 88%", once: true,
-      onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out", stagger: 0.08 }),
+      start: "top 88%",
+      onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out", stagger: 0.08, overwrite: true }),
+      onLeaveBack: (batch) => gsap.to(batch, { opacity: 0, y: 32, duration: 0.4, ease: "power2.in", stagger: 0.04, overwrite: true }),
     });
 
     // Process steps: the accent line fills step by step with scroll progress.
     all("[data-steps]").forEach((list) =>
-      gsap.timeline({ scrollTrigger: { trigger: list, start: "top 75%", end: "bottom 45%", scrub: 0.5 } })
+      gsap.timeline({ scrollTrigger: { trigger: list, start: "top 75%", end: "bottom 45%", scrub: 0.6 } })
         .fromTo(list.querySelectorAll("[data-fill]"), { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: 1, duration: 1 }),
     );
   });

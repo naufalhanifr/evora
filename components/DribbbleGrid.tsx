@@ -27,16 +27,16 @@ export function DribbbleGrid() {
         const { desktop } = ctx.conditions as Record<string, boolean>;
         gsap.fromTo(grid.current, { scale: desktop ? 1.3 : 1.15 }, {
           scale: 1, ease: "none", transformOrigin: "50% 0%",
-          scrollTrigger: { trigger: grid.current, start: "top bottom", end: "top 30%", scrub: true },
+          scrollTrigger: { trigger: grid.current, start: "top bottom", end: "top 30%", scrub: 0.6 },
         });
-        if (desktop) gsap.fromTo(mid.current, { y: -340 }, { y: 10, ease: "power2.out", scrollTrigger: { trigger: grid.current, start: "top bottom", end: "bottom top", scrub: true } });
+        if (desktop) gsap.fromTo(mid.current, { y: -340 }, { y: 10, ease: "power2.out", scrollTrigger: { trigger: grid.current, start: "top bottom", end: "bottom top", scrub: 0.6 } });
       },
     );
     return () => mm.revert();
   }, []);
 
   return (
-    <div ref={grid} className="flex items-start gap-3 lg:gap-8">
+    <div ref={grid} className="flex items-start gap-3 will-change-transform lg:gap-8">
       {columns.map((col, c) => (
         <div key={c} ref={c === 1 ? mid : undefined} className={`flex min-w-0 flex-1 flex-col gap-3 lg:gap-8 ${c === 1 ? "pt-3 lg:pt-10" : ""}`}>
           {col.map((s) => (
